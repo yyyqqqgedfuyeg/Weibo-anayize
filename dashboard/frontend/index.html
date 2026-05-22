@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>微博舆情分析工作台</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">WB</div>
+          <div>
+            <p class="brand-subtitle">Operations Console</p>
+            <h1>微博舆情分析工作台</h1>
+          </div>
+        </div>
+
+        <section class="sidebar-section">
+          <h2>在线抓取</h2>
+          <form id="crawlForm" class="form-stack">
+            <label class="field">
+              <span>关键词</span>
+              <input id="keywordInput" name="keyword" type="text" placeholder="输入微博搜索关键词" required />
+            </label>
+            <label class="field">
+              <span>页数</span>
+              <input id="pagesInput" name="pages" type="number" min="1" max="20" value="3" />
+            </label>
+            <label class="field">
+              <span>Cookie</span>
+              <textarea id="cookieInput" name="cookie" rows="4" placeholder="为空时默认读取 weibo_spider/config.json"></textarea>
+            </label>
+            <label class="check-row">
+              <input id="crawlClearInput" type="checkbox" />
+              <span>执行前清空数据库</span>
+            </label>
+            <button id="crawlSubmitButton" class="primary-button" type="submit">抓取并分析入库</button>
+          </form>
+        </section>
+
+        <section class="sidebar-section">
+          <h2>CSV 导入</h2>
+          <form id="uploadForm" class="form-stack">
+            <label class="field">
+              <span>本地 CSV</span>
+              <input id="csvFileInput" type="file" accept=".csv" required />
+            </label>
+            <label class="check-row">
+              <input id="uploadClearInput" type="checkbox" />
+              <span>导入前清空数据库</span>
+            </label>
+            <button id="uploadSubmitButton" class="secondary-button" type="submit">上传并分析入库</button>
+          </form>
+        </section>
+
+        <section class="sidebar-section">
+          <h2>任务状态</h2>
+          <div id="jobStatusCard" class="status-card">
+            <p id="jobStatusText">等待操作</p>
+            <small id="jobStatusMeta">尚未执行采集任务</small>
+          </div>
+        </section>
+      </aside>
+
+      <main class="content">
+        <header class="content-header">
+          <div class="metric-strip">
+            <div class="metric-box">
+              <span>数据总量</span>
+              <strong id="totalCount">0</strong>
+            </div>
+            <div class="metric-box">
+              <span>主要情感</span>
+              <strong id="dominantSentiment">-</strong>
+            </div>
+            <div class="metric-box">
+              <span>热点主题</span>
+              <strong id="topTopic">-</strong>
+            </div>
+          </div>
+          <button id="refreshButton" class="ghost-button" type="button">刷新看板</button>
+        </header>
+
+        <section class="panel-grid">
+          <section class="panel">
+            <div class="panel-header">
+              <h2>情感占比</h2>
+              <span id="pieStatus">加载中</span>
+            </div>
+            <div id="pieChart" class="chart"></div>
+          </section>
+
+          <section class="panel panel-span-2">
+            <div class="panel-header">
+              <h2>舆情走势</h2>
+              <div class="toolbar">
+                <button class="toolbar-button active" data-granularity="day">按天</button>
+                <button class="toolbar-button" data-granularity="hour">按小时</button>
+              </div>
+            </div>
+            <div id="trendChart" class="chart"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <h2>热点主题</h2>
+            </div>
+            <div id="topicList" class="topic-list"></div>
+          </section>
+
+          <section class="panel panel-span-2">
+            <div class="panel-header">
+              <h2>核心词云</h2>
+              <span id="wordcloudStatus">加载中</span>
+            </div>
+            <div class="wordcloud-wrap">
+              <img id="wordcloudImage" alt="词云图" />
+            </div>
+          </section>
+        </section>
+
+        <section class="panel table-panel">
+          <div class="panel-header">
+            <h2>最新微博数据</h2>
+            <span id="recordsStatus">加载中</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>发布时间</th>
+                  <th>发布者</th>
+                  <th>情感</th>
+                  <th>主题</th>
+                  <th>正文</th>
+                  <th>互动</th>
+                </tr>
+              </thead>
+              <tbody id="recordsBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="globalError" class="global-error hidden"></div>
+    <script src="./main.js"></script>
+  </body>
+</html>
